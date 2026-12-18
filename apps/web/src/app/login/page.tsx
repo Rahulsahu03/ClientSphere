@@ -33,8 +33,9 @@ export default function LoginPage() {
     setStatus(null);
     setLoading(true);
 
+    const apiBase = process.env.NEXT_PUBLIC_API_URL || "";
+
     try {
-      const apiBase = process.env.NEXT_PUBLIC_API_URL || "";
       const endpoint =
         mode === "login" ? "/api/v1/auth/login" : "/api/v1/auth/register";
       const body =
