@@ -112,7 +112,49 @@ export async function registerUser(input: {
 }
 
 export async function loginUser(input: { email: string; password: string }) {
-  const user = await prisma.user.findUnique({ where: { email: input.email } });
+  let user = await prisma.user.findUnique({ where: { email: input.email } });
+
+  // Auto-seed demo accounts if they don't exist yet
+  if (
+    !user &&
+    input.email.endsWith("@clientsphere.demo") &&
+    input.password === "ClientSphere123!"
+  ) {
+    const demoPasswordHash = await bcrypt.hash("ClientSphere123!", 10);
+    const org =
+      (await prisma.organization.findUnique({
+        where: { slug: "acme-enterprise" },
+      })) ??
+      (await prisma.organization.create({
+        data: { name: "Acme Enterprise", slug: "acme-enterprise" },
+      }));
+
+    const demoUsers = [
+      { email: "admin@clientsphere.demo", firstName: "Rahul", lastName: "Mehta", role: UserRole.CRM_ADMIN },
+      { email: "manager@clientsphere.demo", firstName: "Sarah", lastName: "Jenkins", role: UserRole.SALES_MANAGER },
+      { email: "rep@clientsphere.demo", firstName: "David", lastName: "Chen", role: UserRole.SALES_REP },
+      { email: "marketing@clientsphere.demo", firstName: "Elena", lastName: "Rostova", role: UserRole.MARKETING_USER },
+      { email: "support@clientsphere.demo", firstName: "Marcus", lastName: "Vance", role: UserRole.SUPPORT_USER },
+    ];
+
+    for (const du of demoUsers) {
+      await prisma.user.upsert({
+        where: { email: du.email },
+        update: {},
+        create: {
+          organizationId: org.id,
+          email: du.email,
+          passwordHash: demoPasswordHash,
+          firstName: du.firstName,
+          lastName: du.lastName,
+          role: du.role,
+        },
+      });
+    }
+
+    user = await prisma.user.findUnique({ where: { email: input.email } });
+  }
+
   if (!user || !user.isActive) {
     throw new AppError(401, "INVALID_CREDENTIALS", "Invalid email or password");
   }
