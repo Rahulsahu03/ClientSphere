@@ -19,6 +19,34 @@ interface TopbarProps {
 }
 
 export function Topbar({ title, breadcrumb, onOpenMobileNav }: TopbarProps) {
+  const [user, setUser] = React.useState<{
+    firstName?: string;
+    lastName?: string;
+    email?: string;
+    role?: string;
+  } | null>(null);
+
+  React.useEffect(() => {
+    try {
+      const raw = localStorage.getItem("cs_user");
+      if (raw) setUser(JSON.parse(raw));
+    } catch {
+      // ignore invalid JSON
+    }
+  }, []);
+
+  const displayName =
+    user?.firstName || user?.lastName
+      ? `${user.firstName || ""} ${user.lastName || ""}`.trim()
+      : user?.email || "Rahul Mehta";
+  const displayRole = user?.role || "CRM Administrator";
+  const initials = displayName
+    .split(" ")
+    .map((p) => p[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+
   return (
     <header className="flex h-14 shrink-0 items-center justify-between border-b border-slate-200 bg-white px-4 lg:px-6">
       <div className="flex items-center gap-3">
@@ -87,11 +115,11 @@ export function Topbar({ title, breadcrumb, onOpenMobileNav }: TopbarProps) {
         {/* User Avatar */}
         <div className="flex items-center gap-2 border-l border-slate-200 pl-2.5">
           <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#1e3a5f] text-xs font-semibold text-white">
-            RM
+            {initials || "CS"}
           </div>
           <div className="hidden text-left lg:block">
-            <p className="text-xs font-medium text-slate-900">Rahul Mehta</p>
-            <p className="text-[11px] text-slate-500">CRM Administrator</p>
+            <p className="text-xs font-medium text-slate-900">{displayName}</p>
+            <p className="text-[11px] text-slate-500">{displayRole}</p>
           </div>
         </div>
       </div>
