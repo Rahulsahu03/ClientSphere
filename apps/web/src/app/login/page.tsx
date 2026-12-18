@@ -64,7 +64,7 @@ export default function LoginPage() {
       router.push("/");
     } catch {
       setError(
-        "Could not reach the backend API at http://localhost:4000. Make sure the API and PostgreSQL are running."
+        `Could not reach the backend API (${apiBase || "same-origin /api"}). Check that the API is running and CORS_ORIGIN allows this domain.`
       );
     } finally {
       setLoading(false);
